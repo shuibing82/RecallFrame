@@ -13,7 +13,7 @@ No item in this checklist authorizes publication. Remote creation and upload req
   Linux support is claimed.
 - [ ] One complete real teaching-video workflow passes: playback, several
   records, automatic transcription, correction, restart recovery, jump-back,
-  and GPT analysis-folder round trip.
+  and AI analysis-folder round trip.
 
 ### Privacy and history
 
@@ -23,7 +23,7 @@ No item in this checklist authorizes publication. Remote creation and upload req
   path, secret-pattern, prohibited-extension, large-blob, and identity scans in
   `docs/source-preview-audit.md`.
 - [x] Commit metadata uses a GitHub `noreply` email rather than a private email.
-- [x] GPT analysis folders omit absolute paths and original audio/full video;
+- [x] AI analysis folders omit absolute paths and original audio/full video;
   manifest tamper and traversal boundaries are covered by tests.
 - [x] The source candidate contains no symlink, submodule, downloaded model,
   runtime binary, build output, or release artifact.

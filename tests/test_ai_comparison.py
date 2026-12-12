@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from recallframe.application import GPTAnalysisService
+from recallframe.application import AgentAnalysisService
 from recallframe.storage import RecallFrameStore
 
 
@@ -17,7 +17,7 @@ VALID_RESULT = """# 一句话结论
 - [DATA_GAP] 课程证据没有教师文字，用户理解只能做内部一致性检查。
 
 # 可能的误解、遗漏条件和反例
-GPT 推断：应用条件还没有限定。
+AI 推断：应用条件还没有限定。
 
 # 应用成立条件及最小验证
 用户理解需要用一个合成案例做最小验证。
@@ -31,18 +31,18 @@ GPT 推断：应用条件还没有限定。
 # 来源与推断边界
 - 课程证据：教师文字为 DATA_GAP。
 - 用户理解：来自学习者输入和理解卡片。
-- GPT 推断：仅提出核对方向，不作为课程事实。
+- AI 推断：仅提出核对方向，不作为课程事实。
 """
 
 
-class GPTAnalysisServiceTests(unittest.TestCase):
+class AgentAnalysisServiceTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temporary = tempfile.TemporaryDirectory()
         self.base = Path(self.temporary.name)
         self.store = RecallFrameStore(self.base / "synthetic-store")
         self.store.initialize()
         self.course_id = self.store.create_course("Synthetic course")
-        self.service = GPTAnalysisService(self.store)
+        self.service = AgentAnalysisService(self.store)
 
     def tearDown(self) -> None:
         self.temporary.cleanup()
@@ -133,11 +133,11 @@ class GPTAnalysisServiceTests(unittest.TestCase):
         manifest = json.loads(
             (package.path / "manifest.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(manifest["schema"], "recallframe.gpt-analysis-package.v1")
+        self.assertEqual(manifest["schema"], "recallframe.agent-analysis-package.v1")
         self.assertEqual(manifest["course_grounding"], "DATA_GAP")
         self.assertEqual(
             manifest["evidence_refs"]["prompt_contract"],
-            "recallframe.gpt-folder-analysis.v1",
+            "recallframe.agent-folder-analysis.v1",
         )
         self.assertNotIn(str(self.store.layout.root), str(manifest))
         self.assertNotIn("Immutable learner input", str(manifest))
@@ -158,10 +158,29 @@ class GPTAnalysisServiceTests(unittest.TestCase):
         self.assertNotIn("original audio", evidence)
         self.assertEqual(self.store.list_ai_annotations(reflection_id), [])
 
+    def test_legacy_package_and_new_contract_are_distinct(self):
+        rid = self._record()
+        root = self._export(rid).path
+        task = (root / "分析任务.md").read_text("utf-8")
+        self.assertNotIn("GPT", task)
+        self.assertIn("输出/分析结果.md", task)
+        path = root / "输出/GPT分析结果.md"
+        path.write_text(VALID_RESULT.replace("AI 推断", "GPT 推断"), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            self.service.import_result(rid, path)
+        manifest = root / "manifest.json"
+        data = json.loads(manifest.read_text("utf-8"))
+        data["schema"] = "recallframe.gpt-analysis-package.v1"
+        data["evidence_refs"]["prompt_contract"] = "recallframe.gpt-folder-analysis.v1"
+        data["result_contract"]["path"] = "输出/GPT分析结果.md"
+        manifest.write_text(json.dumps(data), encoding="utf-8")
+        self.service.import_result(rid, path)
+        self.assertEqual(len(self.service.results(rid)), 1)
+
     def test_manual_import_appends_result_without_rewriting_learner_layers(self) -> None:
         reflection_id = self._record()
         package = self._export(reflection_id)
-        result_path = package.path / "输出" / "GPT分析结果.md"
+        result_path = package.path / "输出" / "分析结果.md"
         result_path.write_text(VALID_RESULT, encoding="utf-8")
 
         first = self.service.import_result(reflection_id, result_path)
@@ -191,7 +210,7 @@ class GPTAnalysisServiceTests(unittest.TestCase):
     def test_import_rejects_changed_inputs_or_incomplete_result(self) -> None:
         reflection_id = self._record()
         package = self._export(reflection_id, include_frame=False)
-        result_path = package.path / "输出" / "GPT分析结果.md"
+        result_path = package.path / "输出" / "分析结果.md"
         result_path.write_text(VALID_RESULT, encoding="utf-8")
         (package.path / "学习者输入.md").write_text("changed", encoding="utf-8")
 
@@ -200,7 +219,7 @@ class GPTAnalysisServiceTests(unittest.TestCase):
 
         self.assertEqual(self.store.list_ai_annotations(reflection_id), [])
         fresh = self._export(reflection_id, include_frame=False)
-        incomplete = fresh.path / "输出" / "GPT分析结果.md"
+        incomplete = fresh.path / "输出" / "分析结果.md"
         incomplete.write_text("# 一句话结论\n不完整", encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "required sections"):
             self.service.import_result(reflection_id, incomplete)

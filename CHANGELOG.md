@@ -2,6 +2,7 @@
 
 ## Unreleased · 0.1.0a1 preview update
 
+- Added a visible AI analysis action on thought cards, provider-neutral Markdown exchange and backward-compatible imports.
 - Added a synthetic walkthrough, feedback templates, screenshot notes and topic grouping, inline supplements and course ZIP export.
 - Refresh audio output on device changes. Preserve insertion order for simultaneous follow-ups and initialize Qt GUI tests consistently.
 
@@ -17,7 +18,7 @@ All notable changes to RecallFrame will be documented in this file.
 - Original WAV preservation, automatic local transcription, append-only human
   corrections, later supplements, and understanding-card snapshots.
 - Saved-record history with jump-back navigation and captured evidence review.
-- Provider-neutral, no-API GPT analysis-folder export and verified manual
+- Provider-neutral, no-API AI analysis-folder export and verified manual
   Markdown import without overwriting learner-owned evidence.
 - Schema-v4 SQLite storage, atomic asset writes, backups, and relink auditing.
 - MIT project license and source-preview third-party component notices.

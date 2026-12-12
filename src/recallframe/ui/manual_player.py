@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QFileDialog,
+    QDialog,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -55,7 +56,7 @@ from recallframe.ui.screenshot_groups import ScreenshotGroups, screenshot_icon, 
 from recallframe.application import (
     CaptureComposerService,
     CaptureRecord,
-    GPTAnalysisService,
+    AgentAnalysisService,
     PlaybackService,
     TranscriptionAttempt,
     TranscriptionService,
@@ -479,7 +480,7 @@ class ManualTrialWindow(QMainWindow):
         recorder: PySide6AudioRecorder,
         audio_preview: PySide6AudioPreview,
         transcription: TranscriptionService | None = None,
-        gpt_analysis: GPTAnalysisService | None = None,
+        agent_analysis: AgentAnalysisService | None = None,
     ) -> None:
         super().__init__()
         self.library = library
@@ -489,7 +490,7 @@ class ManualTrialWindow(QMainWindow):
         self.recorder = recorder
         self.audio_preview = audio_preview
         self.transcription = transcription
-        self.gpt_analysis = gpt_analysis
+        self.agent_analysis = agent_analysis
         self._duration_ms = 0
         self._seeking = False
         self._resume_pending = False
@@ -1527,7 +1528,7 @@ class ManualTrialWindow(QMainWindow):
         self.history_understanding_panel.setLayout(understanding_layout)
         self.history_understanding_panel.hide()
 
-        self.history_ai_toggle = QPushButton("GPT 分析 · 0")
+        self.history_ai_toggle = QPushButton("AI 分析 · 0")
         self.history_ai_toggle.setObjectName("disclosureAction")
         self.history_ai_toggle.setCheckable(True)
         self.history_ai_toggle.setToolTip("准备筛选后的分析文件夹或查看导回结果")
@@ -1542,7 +1543,7 @@ class ManualTrialWindow(QMainWindow):
         self.history_ai_latest.setReadOnly(True)
         self.history_ai_latest.setMinimumHeight(98)
         self.history_ai_latest.setMaximumHeight(126)
-        self.history_ai_latest.setPlaceholderText("还没有导回的 GPT 分析结果。")
+        self.history_ai_latest.setPlaceholderText("还没有导回的 AI 分析结果。")
         self.history_ai_history_toggle = QPushButton("查看以前 0 条")
         self.history_ai_history_toggle.setObjectName("disclosureAction")
         self.history_ai_history_toggle.setCheckable(True)
@@ -1556,10 +1557,10 @@ class ManualTrialWindow(QMainWindow):
         self.history_ai_include_frame.setToolTip(
             "只包含当前记录已保存的一张课程帧；不包含完整视频"
         )
-        self.history_ai_run_button = QPushButton("准备 GPT 分析材料")
+        self.history_ai_run_button = QPushButton("准备 AI 分析材料")
         self.history_ai_run_button.setObjectName("primaryAction")
         self.history_ai_run_button.setEnabled(False)
-        self.history_ai_import_button = QPushButton("导入 GPT 分析结果")
+        self.history_ai_import_button = QPushButton("导入 AI 分析结果")
         self.history_ai_import_button.setEnabled(False)
         ai_layout = QVBoxLayout()
         ai_layout.setContentsMargins(9, 8, 9, 8)
@@ -1611,10 +1612,26 @@ class ManualTrialWindow(QMainWindow):
         legacy_layout.addLayout(history_record_text_header)
         legacy_layout.addWidget(self.history_record_text)
         legacy_layout.addWidget(self.history_transcription_panel)
-        legacy_layout.addLayout(history_learning_actions)
-        legacy_layout.addWidget(self.history_understanding_panel)
-        legacy_layout.addWidget(self.history_ai_panel)
         legacy_detail.hide()
+
+        self.analysis_dialog = QDialog(self)
+        self.analysis_dialog.setWindowTitle("理解卡片与 AI 分析")
+        self.analysis_dialog.resize(560, 660)
+        dialog_layout = QVBoxLayout(self.analysis_dialog)
+        hint = QLabel("先保存一张理解卡片，再准备材料交给你选择的 AI Agent。")
+        hint.setWordWrap(True)
+        dialog_layout.addWidget(hint)
+        dialog_layout.addLayout(history_learning_actions)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        content = QWidget()
+        scroll.setWidget(content)
+        dialog_layout.addWidget(scroll)
+        learning_layout = QVBoxLayout(content)
+        learning_layout.addWidget(self.history_understanding_panel)
+        learning_layout.addWidget(self.history_ai_panel)
+        learning_layout.addStretch()
+        self.analysis_dialog.finished.connect(self._restore_analysis_status)
 
         detail_widget = QWidget()
         detail_layout = QVBoxLayout(detail_widget)
@@ -1706,9 +1723,9 @@ class ManualTrialWindow(QMainWindow):
         self.history_ai_history_toggle.toggled.connect(
             self.history_ai_history.setVisible
         )
-        self.history_ai_run_button.clicked.connect(self._export_history_gpt_package)
+        self.history_ai_run_button.clicked.connect(self._export_history_agent_package)
         self.history_ai_import_button.clicked.connect(
-            self._import_history_gpt_result
+            self._import_history_agent_result
         )
 
     def _select_capture_mode(self, mode: str, *, persist: bool = True) -> None:
@@ -2980,6 +2997,10 @@ class ManualTrialWindow(QMainWindow):
                     (field.setFixedHeight(field.fontMetrics().lineSpacing() * (10 if checked else 3) + 24),
                      button.setText("收起" if checked else "展开")))
                 footer.addWidget(expand)
+                analyze = QPushButton("AI 分析", card)
+                analyze.setObjectName("openAgentAnalysis")
+                analyze.clicked.connect(lambda checked=False, key=rid: self._open_analysis(key))
+                footer.addWidget(analyze)
                 saved_status = QLabel(card)
                 saved_status.setObjectName("supplementSaveStatus")
                 saved_status.setWordWrap(True)
@@ -3126,6 +3147,23 @@ class ManualTrialWindow(QMainWindow):
         self._refresh_history()
         QTimer.singleShot(0, lambda: self.composer_scroll.verticalScrollBar().setValue(scroll_position))
         self._set_status("已删除这条想法。")
+
+    def _open_analysis(self, reflection_id: str) -> None:
+        self._refresh_history(selected_id=reflection_id)
+        record = self._selected_history_record()
+        if record is None or record.reflection_id != reflection_id:
+            return
+        self._history_selection_changed(self.history_list.currentRow())
+        self.analysis_dialog.layout().addWidget(self.history_detail_status)
+        self.history_detail_status.show()
+        ready = self.history_ai_run_button.isEnabled()
+        self.history_understanding_toggle.setChecked(not ready)
+        self.history_ai_toggle.setChecked(ready)
+        self.analysis_dialog.open()
+
+    def _restore_analysis_status(self, _result: int) -> None:
+        self.history_inline_editor.layout().addWidget(self.history_detail_status)
+        self.history_detail_status.show()
 
     def _edit_feed_record(self, reflection_id: str) -> None:
         if self._history_editor_id == reflection_id and self.history_inline_editor.isVisible():
@@ -3423,16 +3461,19 @@ class ManualTrialWindow(QMainWindow):
             editor.clear()
         self._refresh_history(selected_id=record.reflection_id)
         self.history_understanding_toggle.setChecked(True)
+        if self.analysis_dialog.isVisible() and self.history_ai_run_button.isEnabled():
+            self.history_understanding_toggle.setChecked(False)
+            self.history_ai_toggle.setChecked(True)
         self.history_detail_status.setText(
             "理解卡片已追加保存；原始记录和以前的快照没有被修改。"
         )
         self.history_detail_status.setStyleSheet("")
 
     def _refresh_history_ai(self, record: CaptureRecord) -> None:
-        if self.gpt_analysis is None:
-            self.history_ai_toggle.setText("GPT 分析 · 0")
+        if self.agent_analysis is None:
+            self.history_ai_toggle.setText("AI 分析 · 0")
             self.history_ai_grounding.setText(
-                "GPT 分析文件夹服务未配置；不会调用模型或上传内容。"
+                "AI 分析文件夹服务未配置；不会调用模型或上传内容。"
             )
             self.history_ai_grounding.setStyleSheet("")
             self.history_ai_preview.clear()
@@ -3441,18 +3482,18 @@ class ManualTrialWindow(QMainWindow):
             self.history_ai_history.clear()
             self.history_ai_include_frame.setChecked(False)
             self.history_ai_include_frame.setEnabled(False)
-            self.history_ai_run_button.setText("GPT 分析服务未配置")
+            self.history_ai_run_button.setText("AI 分析服务未配置")
             self.history_ai_run_button.setEnabled(False)
             self.history_ai_import_button.setEnabled(False)
             return
 
-        notes = self.gpt_analysis.results(record.reflection_id)
-        self.history_ai_toggle.setText(f"GPT 分析 · {len(notes)}")
+        notes = self.agent_analysis.results(record.reflection_id)
+        self.history_ai_toggle.setText(f"AI 分析 · {len(notes)}")
         self.history_ai_latest.setPlainText(
             ""
             if not notes
             else (
-                f"来源：{self._gpt_result_source(notes[-1])}\n"
+                f"来源：{self._agent_result_source(notes[-1])}\n"
                 f"{notes[-1].body}"
             )
         )
@@ -3463,15 +3504,15 @@ class ManualTrialWindow(QMainWindow):
             self.history_ai_history_toggle.setChecked(False)
         self.history_ai_history.setPlainText(
             "\n\n".join(
-                f"第{index}条 · {self._gpt_result_source(note)}\n{note.body}"
+                f"第{index}条 · {self._agent_result_source(note)}\n{note.body}"
                 for index, note in enumerate(older, start=1)
             )
         )
         try:
-            preview = self.gpt_analysis.prepare(record.reflection_id)
+            preview = self.agent_analysis.prepare(record.reflection_id)
         except Exception as error:
             self.history_ai_grounding.setText(
-                "暂时不能准备 GPT 分析材料："
+                "暂时不能准备 AI 分析材料："
                 f"{str(error) or error.__class__.__name__}"
             )
             self.history_ai_grounding.setStyleSheet(
@@ -3502,7 +3543,7 @@ class ManualTrialWindow(QMainWindow):
                     f"学习者输入：{preview.learner_input_kind}",
                     f"补充文字：{len(preview.typed_supplements)} 条",
                     f"理解卡片历史：{len(preview.understanding_snapshots)} 版",
-                    "只在你选择的位置新建分析包；程序不会调用 GPT。",
+                    "只在你选择的位置新建分析包；程序不会调用模型。",
                     "明确排除原始录音、完整视频、绝对路径、账户信息和密钥。",
                 )
             )
@@ -3513,12 +3554,12 @@ class ManualTrialWindow(QMainWindow):
         self.history_ai_include_frame.setText(
             "包含这条记录的课程帧" if has_frame else "这条记录没有可用课程帧"
         )
-        self.history_ai_run_button.setText("准备 GPT 分析材料")
+        self.history_ai_run_button.setText("准备 AI 分析材料")
         self.history_ai_run_button.setEnabled(True)
         self.history_ai_import_button.setEnabled(True)
 
     @staticmethod
-    def _gpt_result_source(note) -> str:
+    def _agent_result_source(note) -> str:
         source = (
             "手动文件夹工作流"
             if note.source == "manual-folder-workflow"
@@ -3565,20 +3606,20 @@ class ManualTrialWindow(QMainWindow):
         if message.clickedButton() == open_folder:
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(result.path.parent)))
 
-    def _export_history_gpt_package(self) -> None:
+    def _export_history_agent_package(self) -> None:
         record = self._selected_history_record()
-        if record is None or self.gpt_analysis is None:
+        if record is None or self.agent_analysis is None:
             return
         selected_parent = QFileDialog.getExistingDirectory(
             self,
-            "选择保存 GPT 分析包的位置",
+            "选择保存 AI 分析包的位置",
             "",
             QFileDialog.Option.ShowDirsOnly,
         )
         if not selected_parent:
             return
         try:
-            package = self.gpt_analysis.export_package(
+            package = self.agent_analysis.export_package(
                 record.reflection_id,
                 Path(selected_parent),
                 include_frame=self.history_ai_include_frame.isChecked(),
@@ -3593,27 +3634,27 @@ class ManualTrialWindow(QMainWindow):
             return
         self.history_ai_toggle.setChecked(True)
         self.history_detail_status.setText(
-            f"GPT 分析包已创建：{package.path}。请让本机 Codex/GPT 读取该文件夹。"
+            f"AI 分析包已创建：{package.path}。请让 AI Agent 阅读「分析任务.md」，将结果保存为「输出/分析结果.md」。"
         )
         self.history_detail_status.setStyleSheet("")
 
-    def _import_history_gpt_result(self) -> None:
+    def _import_history_agent_result(self) -> None:
         record = self._selected_history_record()
-        if record is None or self.gpt_analysis is None:
+        if record is None or self.agent_analysis is None:
             return
         result_path, _ = QFileDialog.getOpenFileName(
             self,
-            "选择 GPT 分析结果",
+            "选择 AI 分析结果",
             "",
-            "GPT analysis result (GPT分析结果.md);;Markdown files (*.md)",
+            "分析结果 (*.md)",
         )
         if not result_path:
             return
         try:
-            self.gpt_analysis.import_result(record.reflection_id, Path(result_path))
+            self.agent_analysis.import_result(record.reflection_id, Path(result_path))
         except Exception as error:
             self.history_detail_status.setText(
-                f"GPT 分析结果导入失败：{str(error) or error.__class__.__name__}"
+                f"AI 分析结果导入失败：{str(error) or error.__class__.__name__}"
             )
             self.history_detail_status.setStyleSheet(
                 "color: #b42318; font-weight: 600;"
@@ -3622,7 +3663,7 @@ class ManualTrialWindow(QMainWindow):
         self._refresh_history(selected_id=record.reflection_id)
         self.history_ai_toggle.setChecked(True)
         self.history_detail_status.setText(
-            "GPT 分析结果已追加导入；原始记录、理解卡片和以前的结果没有被修改。"
+            "AI 分析结果已追加导入；原始记录、理解卡片和以前的结果没有被修改。"
         )
         self.history_detail_status.setStyleSheet("")
 
@@ -3903,7 +3944,7 @@ class ManualTrialWindow(QMainWindow):
         ):
             editor.clear()
         self.history_save_understanding_button.setEnabled(False)
-        self.history_ai_toggle.setText("GPT 分析 · 0")
+        self.history_ai_toggle.setText("AI 分析 · 0")
         self.history_ai_toggle.setChecked(False)
         self.history_ai_grounding.clear()
         self.history_ai_grounding.setStyleSheet("")
@@ -3915,7 +3956,7 @@ class ManualTrialWindow(QMainWindow):
         self.history_ai_include_frame.setChecked(False)
         self.history_ai_include_frame.setEnabled(False)
         self.history_ai_include_frame.setText("包含这条记录的课程帧")
-        self.history_ai_run_button.setText("准备 GPT 分析材料")
+        self.history_ai_run_button.setText("准备 AI 分析材料")
         self.history_ai_run_button.setEnabled(False)
         self.history_ai_import_button.setEnabled(False)
         self._reset_history_entry_editor()
@@ -4560,7 +4601,7 @@ def main() -> int:
     recorder = PySide6AudioRecorder()
     audio_preview = PySide6AudioPreview()
     transcription = discover_local_transcription_service(store, data_root.parent)
-    gpt_analysis = GPTAnalysisService(store)
+    agent_analysis = AgentAnalysisService(store)
     window = ManualTrialWindow(
         library,
         playback,
@@ -4569,7 +4610,7 @@ def main() -> int:
         recorder,
         audio_preview,
         transcription,
-        gpt_analysis,
+        agent_analysis,
     )
     from recallframe.ui.transcription_menu import add_transcription_menu
     add_transcription_menu(window, store, data_root.parent)

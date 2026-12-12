@@ -142,17 +142,17 @@ never rewrite saved original input. The selected OS microphone and measured
   `question` is “我还不明白什么”. Saving another card inserts another row for
   the same reflection; the application never updates an earlier snapshot.
   Rows containing only `follow_up_note` remain separate later-thought entries.
-- Manually imported GPT analysis results keep schema v4 and append one completed
+- Manually imported AI analysis results keep schema v4 and append one completed
   result to the historical `ai_annotations` table. `evidence_refs_json` uses
   `recallframe.ai-evidence-refs.v1` and records the reflection, course-evidence
   identity/frame hash, selected learner-input identity/content hash, separate
   typed-supplement identities/content hashes, selected understanding-snapshot
-  identity/content hash, `recallframe.gpt-folder-analysis.v1`, and `grounded` or
+  identity/content hash, `recallframe.agent-folder-analysis.v1`, and `grounded` or
   `DATA_GAP` state.
   Storage rejects references whose IDs, ownership, hashes, or grounding claim
   do not match the current record. Absolute paths and
   copied private text are not stored in this envelope. The result attribution
-  is `manual-folder-workflow / unrecorded`; RecallFrame does not infer which GPT
+  is `manual-folder-workflow / unrecorded`; RecallFrame does not infer which AI
   model the learner used.
 
 ## Version 1 table groups (unchanged)
@@ -204,7 +204,7 @@ Git-ignored siblings and performs no automatic download:
   downloads/                # verified local installation archive
 ```
 
-## GPT analysis package — version 1
+## AI analysis package — version 1
 
 This user-chosen, ordinary folder is not part of the SQLite data root and is not
 the Milestone-4 portable session export. RecallFrame refuses to create it inside
@@ -218,10 +218,10 @@ a Git worktree or its private data root.
 manifest.json
 课程帧/课程帧.png          # optional one selected frame
 输出/结果说明.md
-输出/GPT分析结果.md        # created outside RecallFrame, then selected to import
+输出/分析结果.md        # created outside RecallFrame, then selected to import
 ```
 
-`manifest.json` uses `recallframe.gpt-analysis-package.v1`. It lists each
+`manifest.json` uses `recallframe.agent-analysis-package.v1`. It lists each
 generated input by relative path, byte length, and SHA-256; carries the existing
 versioned evidence-reference envelope and result contract; and contains no
 absolute path or copied learner text. Import rechecks every declared input

@@ -1,11 +1,11 @@
 """In-process application services for RecallFrame."""
 
 from .ai_comparison import (
-    GPTAnalysisMaterials,
-    GPTAnalysisPackage,
-    GPTAnalysisResult,
-    GPTAnalysisService,
-    GPTUnderstandingSnapshot,
+    AgentAnalysisMaterials,
+    AgentAnalysisPackage,
+    AgentAnalysisResult,
+    AgentAnalysisService,
+    AgentUnderstandingSnapshot,
 )
 from .capture import CaptureComposerService, CaptureRecord, UnderstandingSnapshot
 from .playback import (
@@ -28,11 +28,11 @@ __all__ = [
     "CandidateRelinkCheck",
     "CaptureComposerService",
     "CaptureRecord",
-    "GPTAnalysisMaterials",
-    "GPTAnalysisPackage",
-    "GPTAnalysisResult",
-    "GPTAnalysisService",
-    "GPTUnderstandingSnapshot",
+    "AgentAnalysisMaterials",
+    "AgentAnalysisPackage",
+    "AgentAnalysisResult",
+    "AgentAnalysisService",
+    "AgentUnderstandingSnapshot",
     "LockedPlaybackPoint",
     "PlaybackBackend",
     "PlaybackService",

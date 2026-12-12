@@ -8,6 +8,8 @@
 
 ## Desktop preview
 
+The AI analysis dialog accepts provider-neutral Markdown handoffs. Earlier packages remain importable under their original contract. Third-party agents have not been individually qualified.
+
 This source snapshot covers local playback, timestamped voice and text notes, screenshot annotations, local transcription adapters, review and export. Use a fresh checkout with an empty data directory. Existing development databases are outside the scope of this preview.
 
 See [release checklist](docs/release-checklist.md) for outstanding acceptance work.

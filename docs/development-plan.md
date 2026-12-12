@@ -75,7 +75,7 @@
 - Review keeps the captured frame and audio together, presents the latest
   appropriate transcript plus accumulated supplements in one read-only box,
   and exposes one supplement/save path. Transcription uses one stateful action
-  instead of separate start/cancel/retry rows. Understanding cards and GPT
+  instead of separate start/cancel/retry rows. Understanding cards and AI
   analysis remain collapsed optional tools rather than permanent text inputs.
 - Completed: history terminology separates `记录想法` from `已保存想法`, and
   the history panel prioritizes browsing with five complete two-line rows before
@@ -85,12 +85,12 @@
   both its icon and text; saved originals expose no replacement action. Wider
   scrollbars plus nested-control wheel routing keep the composer and history
   panels movable without changing microphone or slider values accidentally.
-- Completed: the no-API GPT analysis-folder workflow uses existing schema-v4
+- Completed: the no-API AI analysis-folder workflow uses existing schema-v4
   final `ai_annotations`, versioned evidence references, explicit `DATA_GAP`
   grounding, and a compact history group. RecallFrame creates a filtered,
   hash-manifested package only below a user-selected non-Git folder; it never
   sends the package or runs a model. A manually selected
-  `输出/GPT分析结果.md` can be verified and appended without rewriting any
+  `输出/分析结果.md` can be verified and appended without rewriting any
   learner-owned layer. Provider/model adapters are not part of the product
   direction; persistent automated jobs would require a separately approved
   schema-v5 design.

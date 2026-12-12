@@ -5,7 +5,7 @@
 - accidental Git tracking of private media or local databases;
 - absolute paths, usernames, tokens, or personal notes in examples and logs;
 - an export unintentionally revealing local filesystem details;
-- a GPT analysis folder exposing more local evidence than the learner selected;
+- an AI analysis folder exposing more local evidence than the learner selected;
 - a modified analysis package rebinding a result to the wrong record;
 - an installer or agent reading unrelated user files;
 - a future AI feature sending evidence without informed consent;
@@ -22,15 +22,15 @@
 - least-privilege installation without administrator rights by default;
 - explicit consent and payload preview before any future external AI call;
 - strict archive validation and bounded resource use during import;
-- GPT analysis packages are created only after the learner selects a destination;
+- AI analysis packages are created only after the learner selects a destination;
   Git worktrees and the private data root are rejected, each input uses a
   relative path plus SHA-256, and every input is rechecked before manual result
   import;
-- GPT analysis packages contain selected text layers and, only when enabled,
+- AI analysis packages contain selected text layers and, only when enabled,
   one captured course frame. They exclude original audio, full lesson video,
   absolute paths, accounts, secrets, models, and runtime files;
-- RecallFrame never calls or monitors GPT. Import begins only when the learner
-  selects `输出/GPT分析结果.md`, records the model as unrecorded, and appends a
+- RecallFrame never calls or monitors AI. Import begins only when the learner
+  selects `输出/分析结果.md`, records the model as unrecorded, and appends a
   separate result without replacing evidence, revisions, or understanding cards;
 - missing teacher text remains `DATA_GAP`; a course frame cannot silently
   upgrade that state to lesson-grounded correctness;

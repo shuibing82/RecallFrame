@@ -702,7 +702,7 @@ class RecallFrameStore:
                 records.append(record)
         return records
 
-    def get_gpt_analysis_context(self, reflection_id: str) -> dict[str, object]:
+    def get_agent_analysis_context(self, reflection_id: str) -> dict[str, object]:
         """Return filtered folder-workflow inputs without collapsing their roles."""
 
         with self.connect() as connection:
@@ -881,7 +881,8 @@ class RecallFrameStore:
             raise ValueError("AI evidence reflection does not match the annotation")
         if evidence_refs["prompt_contract"] not in {
             "recallframe.comparison.v1",
-            "recallframe.gpt-folder-analysis.v1",
+            "recallframe.agent-folder-analysis.v1",
+            "recallframe.gpt-folder-analysis.v1",  # Previously exported packages
         }:
             raise ValueError("unsupported analysis prompt contract")
         if evidence_refs["course_grounding"] not in {"grounded", "DATA_GAP"}:

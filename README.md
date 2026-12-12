@@ -25,7 +25,7 @@ What slowed you down? Would you listen again tomorrow? Tell us in Issues.
 - Local-first; no cloud service or API key is required for the core workflow.
 - Original recordings and raw transcripts are immutable evidence, not drafts for AI to overwrite.
 - Course evidence, learner reflection, provisional understanding, and manually
-  imported GPT analysis remain separate.
+  imported AI analysis remain separate.
 - Windows 10/11 x64 is the first target. macOS and Linux are roadmap items, not current claims.
 - Public examples must be synthetic or clearly licensed for redistribution.
 
@@ -43,11 +43,15 @@ What slowed you down? Would you listen again tomorrow? Tell us in Issues.
   offline HTML, layered JSON, original WAV/PNG assets, and a SHA-256 manifest.
   Extract the ZIP before opening the HTML. Missing assets and pending
   transcription are reported; lesson videos and unsaved drafts are excluded.
-- Prepare a hash-manifested GPT analysis folder without an API, then optionally
+- Prepare a hash-manifested AI analysis folder without an API, then optionally
   import the resulting Markdown as a separate append-only note.
 
 Archive restore, full data removal and uninstall flows,
 portable packaging, and legacy migration remain roadmap work. See `ROADMAP.md`.
+
+## Review with your preferred AI agent
+
+Click **AI 分析** on a thought card, save your understanding, then choose **准备 AI 分析材料**. Review the text and optional screenshot before sharing. Ask a file-capable agent to follow `分析任务.md` and write `输出/分析结果.md`. For a read-only agent, save its Markdown response there as UTF-8 yourself. Click **导入 AI 分析结果** on the same thought to append the result. RecallFrame makes no model request. Your chosen agent may use cloud services.
 
 ## Installation
 
@@ -87,7 +91,7 @@ Development data belongs in `.local-data/`, which is ignored by Git. Never place
 - Development plan: `docs/development-plan.md`
 - Architecture: `docs/architecture.md`
 - Data format: `docs/data-format.md`
-- GPT analysis-folder design: `docs/ai-comparison-design.md`
+- AI analysis-folder design: `docs/ai-comparison-design.md`
 - Local transcription engine review: `docs/whisper-cpp-engine-review.md`
 - Agent installation contract: `docs/agent-installation.md`
 - Release checklist: `docs/release-checklist.md`

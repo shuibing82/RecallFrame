@@ -10,7 +10,7 @@ PySide6 UI
      -> SQLite metadata
      -> local evidence files
      -> transcription adapter
-     -> filtered GPT analysis folders
+     -> filtered AI analysis folders
      -> export/import service
 ```
 
@@ -33,7 +33,7 @@ The desktop MVP does not need a browser client. Direct in-process services reduc
 - `storage`: SQLite migrations, repositories, backups, and recovery.
 - `media`: video identity, frame capture, audio recording, and playback.
 - `transcription`: replaceable local-engine adapter and background job lifecycle.
-- `application/ai_comparison.py`: no-API GPT analysis-package export and
+- `application/ai_comparison.py`: no-API AI analysis-package export and
   verified manual-result import; the historical filename matches the schema-v4
   annotation layer and is not a model adapter.
 - `exporting`: HTML/JSON packages, hashes, safe paths, and re-import.
@@ -331,8 +331,7 @@ five-item viewport. Its height is derived from the actual two-line row height,
 so font and display scaling do not return it to the former two-item strip.
 Additional records scroll inside the list; captured frame, audio, transcript,
 supplement, and Save remain together in a separate detail scroll surface.
-Understanding-card and GPT groups stay collapsed until the learner asks for
-them. The visible language deliberately distinguishes the action `记录想法`
+The thought card opens a dialog for understanding snapshots and AI analysis. The visible language deliberately distinguishes the action `记录想法`
 from the destination `已保存想法`.
 
 ## Fullscreen interaction and playback-rate control
@@ -390,22 +389,22 @@ adding three permanently expanded text boxes to the already scrollable
 1120 x 720 side panel. Playlist, composer, and history exclusivity and the
 application-service-only UI boundary are unchanged.
 
-## No-API GPT analysis-folder boundary
+## No-API AI analysis-folder boundary
 
-`GPTAnalysisService` sits between the history UI and storage. It selects the
+`AgentAnalysisService` sits between the history UI and storage. It selects the
 latest appropriate learner-text source, keeps typed supplements separate,
 includes every understanding-card snapshot, and binds the package to available
 course evidence through the existing hashed `evidence_refs_json` envelope. The
 UI previews that boundary before any file is written.
 
-On `准备 GPT 分析材料`, the service writes a new package below a folder the
+On `准备 AI 分析材料`, the service writes a new package below a folder the
 learner explicitly selected. It rejects Git worktrees and the private data root,
 uses relative paths plus SHA-256, and excludes original audio, full video,
 absolute paths, accounts, and secrets. At most one already captured course frame
 is copied when selected. RecallFrame does not call, host, download, or monitor a
 model.
 
-The learner's Codex/GPT session creates `输出/GPT分析结果.md`. A later explicit
+The learner's AI agent creates `输出/分析结果.md`. A later explicit
 import verifies the package inputs, record ownership, grounding, and output
 sections, then appends one separately attributed schema-v4 `ai_annotations`
 row. It never updates course evidence, original input, machine text, human

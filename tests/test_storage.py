@@ -540,11 +540,11 @@ class StorageTests(unittest.TestCase):
                     understanding_payload.encode("utf-8")
                 ).hexdigest(),
             },
-            "prompt_contract": "recallframe.gpt-folder-analysis.v1",
+            "prompt_contract": "recallframe.agent-folder-analysis.v1",
             "course_grounding": "DATA_GAP",
         }
 
-        context = self.store.get_gpt_analysis_context(reflection_id)
+        context = self.store.get_agent_analysis_context(reflection_id)
         self.assertEqual(
             [row["id"] for row in context["understanding_snapshots"]],
             [understanding_id],

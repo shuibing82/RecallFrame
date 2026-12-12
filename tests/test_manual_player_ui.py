@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 from recallframe.application import (
     CaptureComposerService,
-    GPTAnalysisService,
+    AgentAnalysisService,
     TranscriptionService,
 )
 from recallframe.storage import RecallFrameStore
@@ -91,7 +91,7 @@ class _SyntheticBlockingTranscriptionAdapter:
         raise AssertionError("unreachable")
 
 
-def _valid_gpt_result() -> str:
+def _valid_agent_result() -> str:
     return """# 一句话结论
 合成理解仍需课程证据验证。
 
@@ -99,7 +99,7 @@ def _valid_gpt_result() -> str:
 - [DATA_GAP] 课程证据缺少教师文字；用户理解只能检查内部一致性。
 
 # 可能的误解、遗漏条件和反例
-GPT 推断：应用条件可能遗漏。
+AI 推断：应用条件可能遗漏。
 
 # 应用成立条件及最小验证
 用一个合成案例验证用户理解。
@@ -113,7 +113,7 @@ GPT 推断：应用条件可能遗漏。
 # 来源与推断边界
 - 课程证据：DATA_GAP。
 - 用户理解：来自原始输入与理解卡片。
-- GPT 推断：只作为核对建议。
+- AI 推断：只作为核对建议。
 """
 
 try:
@@ -687,7 +687,7 @@ class ManualPlayerQueueTests(unittest.TestCase):
         self.transcription = TranscriptionService(
             self.store, self.transcription_adapter
         )
-        self.gpt_analysis = GPTAnalysisService(self.store)
+        self.agent_analysis = AgentAnalysisService(self.store)
         self.transcription_services = [self.transcription]
         self.window = ManualTrialWindow(
             _SyntheticLibrary(entries),
@@ -697,7 +697,7 @@ class ManualPlayerQueueTests(unittest.TestCase):
             self.recorder,
             self.audio_preview,
             self.transcription,
-            self.gpt_analysis,
+            self.agent_analysis,
         )
         self.window.show()
         self.app.processEvents()
@@ -1859,7 +1859,27 @@ class ManualPlayerQueueTests(unittest.TestCase):
             ],
         )
 
-    def test_history_exports_and_imports_gpt_analysis_folder_result(self) -> None:
+    def test_open_agent_analysis_from_visible_thought(self):
+        rid = self.store.create_reflection(self.course_id, 42000)
+        self.store.add_original_text_entry(rid, "Example", role="primary", sequence_index=0)
+        w = self.window
+        w.play_pause_button.click()
+        w.history_button.click()
+        self.app.processEvents()
+        button = w._feed_cards[rid][0].findChild(QPushButton, "openAgentAnalysis")
+        self.assertTrue(button.isVisible())
+        button.click()
+        self.app.processEvents()
+        self.assertTrue(w.history_understanding_panel.isVisible())
+        w.history_understanding_explanation_text.setPlainText("My explanation")
+        w.history_save_understanding_button.click()
+        self.app.processEvents()
+        self.assertTrue(w.history_ai_run_button.isVisible())
+        self.assertTrue(w.history_ai_run_button.isEnabled())
+        self.assertEqual(w._selected_history_record().reflection_id, rid)
+        w.analysis_dialog.close()
+
+    def test_history_exports_and_imports_agent_analysis_folder_result(self) -> None:
         reflection_id = self.store.create_reflection(self.course_id, 8_500)
         self.store.add_original_text_entry(
             reflection_id,
@@ -1885,11 +1905,11 @@ class ManualPlayerQueueTests(unittest.TestCase):
             "排除原始录音",
             self.window.history_ai_preview.toPlainText(),
         )
-        self.assertEqual(self.window.history_ai_toggle.text(), "GPT 分析 · 0")
+        self.assertEqual(self.window.history_ai_toggle.text(), "AI 分析 · 0")
         self.assertTrue(self.window.history_ai_run_button.isEnabled())
         self.assertTrue(self.window.history_ai_import_button.isEnabled())
 
-        selected_parent = Path(self.temporary.name) / "explicit-gpt-output"
+        selected_parent = Path(self.temporary.name) / "explicit-agent-output"
         selected_parent.mkdir()
         with patch(
             "recallframe.ui.manual_player.QFileDialog.getExistingDirectory",
@@ -1910,8 +1930,8 @@ class ManualPlayerQueueTests(unittest.TestCase):
             ).fetchone()[0]
         self.assertEqual(before_import, 0)
 
-        result_path = package_path / "输出" / "GPT分析结果.md"
-        result_path.write_text(_valid_gpt_result(), encoding="utf-8")
+        result_path = package_path / "输出" / "分析结果.md"
+        result_path.write_text(_valid_agent_result(), encoding="utf-8")
         with patch(
             "recallframe.ui.manual_player.QFileDialog.getOpenFileName",
             return_value=(str(result_path), ""),
@@ -1919,7 +1939,7 @@ class ManualPlayerQueueTests(unittest.TestCase):
             self.window.history_ai_import_button.click()
         self.app.processEvents()
 
-        self.assertEqual(self.window.history_ai_toggle.text(), "GPT 分析 · 1")
+        self.assertEqual(self.window.history_ai_toggle.text(), "AI 分析 · 1")
         latest = self.window.history_ai_latest.toPlainText()
         self.assertIn("手动文件夹工作流 / 模型未记录", latest)
         self.assertIn("课程证据：DATA_GAP", latest)

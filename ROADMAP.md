@@ -8,7 +8,7 @@
 - Separate raw transcript, human correction, provisional understanding, and follow-up notes.
 - Evidence cards with jump-back navigation.
 - SQLite persistence and filesystem media storage.
-- No-API GPT analysis folder with manifest/hashes and append-only result import.
+- No-API AI analysis folder with manifest/hashes and append-only result import.
 - Two-action voice capture: record immediately, then stop to save and transcribe.
 - Current-course ZIP export with readable HTML, layered JSON, original assets,
   and a SHA-256 manifest; missing/pending content is reported explicitly.
@@ -18,7 +18,7 @@
 ## Before public source-preview approval
 
 - Complete one real teaching-video workflow trial from playback through several
-  saved thoughts, transcription/correction, restart, jump-back, and GPT-folder
+  saved thoughts, transcription/correction, restart, jump-back, and AI-folder
   round trip.
 - Review the exact GitHub owner, repository name, visibility, description,
   upload set, and private security-reporting route.

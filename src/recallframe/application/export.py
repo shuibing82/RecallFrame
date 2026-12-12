@@ -81,7 +81,7 @@ class ReflectionExportService:
                             "adapter_id", "model_id", "failure_code")}
                             for attempt in attempts]
                         notes = snapshot.list_ai_annotations(record_id)
-                        evidence = snapshot.get_gpt_analysis_context(record_id)["course_evidence"]
+                        evidence = snapshot.get_agent_analysis_context(record_id)["course_evidence"]
                         item = dict(row)
                         item["screenshot_group"] = group_by_id.get(group_members.get(record_id))
                         item["transcriptions"] = transcripts
@@ -202,7 +202,7 @@ class ReflectionExportService:
         if evidence:
             result += section("课程文字证据", evidence["teacher_transcript"])
         for note in item["ai_annotations"]:
-            result += section("GPT 分析（独立批注）", note["body"])
+            result += section("AI 分析（独立批注）", note["body"])
         result += section("导出提示", "\n".join(item["warnings"]))
         return result + "</article>"
 

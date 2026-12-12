@@ -8,4 +8,4 @@ The review covers tracked and historical paths, common credential and machine-pa
 
 Outstanding items include a real teaching-video round trip, owner approval for the exact remote and push, and private vulnerability reporting. No installer or bundled transcription engine is offered.
 
-The public candidate starts with one independent desktop-only commit. Local development history and tags are excluded.
+The public candidate starts with an independent desktop-only commit. Local development history and tags are excluded.
