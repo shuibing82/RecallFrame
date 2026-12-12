@@ -1,0 +1,60 @@
+# Local and private application data
+.local-data/
+data/
+exports/
+recordings/
+screenshots/
+models/
+runtime/
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db
+*.log
+
+# User media is private by default. Only reviewed synthetic/public samples may be tracked.
+*.mp4
+*.mkv
+*.webm
+*.mov
+*.avi
+*.m4v
+*.wav
+*.mp3
+*.m4a
+*.flac
+!samples/public/**
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Builds and installers
+build/
+dist/
+*.egg-info/
+*.spec.local
+release-artifacts/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini

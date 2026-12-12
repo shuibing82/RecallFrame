@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "recallframe"
+version = "0.1.0a1"
+description = "Local-first active-learning video player"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = []
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Win32 (MS Windows)",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+]
+
+[project.optional-dependencies]
+# This exact version is the tested source-preview dependency. It is downloaded
+# by the developer and is not bundled in this repository.
+playback = ["PySide6==6.11.2"]
+
+[project.scripts]
+recallframe-trial = "recallframe.ui.manual_player:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"recallframe.ui" = ["assets/*.png", "assets/*.ico"]
